@@ -12,6 +12,8 @@ from custom_components.meteotrust.weather import condition, hourly_forecast, dai
 async def test_ui_setup_duplicate_and_one_shared_poll(hass, config, bundle):
     with patch("custom_components.meteotrust.api.MeteoTrustClient.weather", return_value=bundle) as fetch:
         flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        assert flow["type"] == "menu"
+        flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {"next_step_id": "weather"})
         assert flow["type"] == "form"
         result = await hass.config_entries.flow.async_configure(flow["flow_id"], config)
         assert result["type"] == "create_entry"

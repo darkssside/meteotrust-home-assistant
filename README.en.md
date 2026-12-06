@@ -1,5 +1,7 @@
 # MeteoTrust for Home Assistant
 
+Version 0.2.0 adds Android tablet control via HTTP or MQTT: open MeteoTrust/Loxone and turn the screen on/off. HA exposes a separate device; Node-RED provides dedicated nodes. **[Tablet setup and command semantics](TABLET.md#english-quick-setup)**. Weather API credentials are only required for weather features.
+
 [Русский](README.md) · [API documentation](https://meteotrust.ru/docs.html)
 
 Current weather, hourly forecasts up to 168 hours, daily forecasts and 11 sensors from the MeteoTrust API. Requires Home Assistant 2026.10.4+, a MeteoTrust API key and an active API subscription.

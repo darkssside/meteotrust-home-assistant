@@ -1,3 +1,15 @@
+# Validation — 0.2.0
+
+Verified 2026-12-07:
+
+- Home Assistant 2026.10.4 / Python 3.14 / Linux: 66 tests passed, including 4 tablet buttons on one separate device, 3 state entities, HTTP/MQTT setup and lifecycle, key replacement, duplicate guard, retained/offline/stale state handling, and all previous weather tests.
+- Ruff passed. HA 2026.12.0 runtime smoke covers weather plus tablet configuration, all four commands and unload.
+- HTTP protocol tests verify exact methods/paths/header, empty request bodies, bounded responses, redirect refusal and sanitized errors.
+- MQTT integration callbacks are tested with mocked HA MQTT transport. A real isolated MQTT broker test also runs in the companion Node-RED project.
+- No production Home Assistant instance or physical Android tablet was controlled. Android OEM wake/background behavior remains a device acceptance check.
+
+Previous release evidence follows.
+
 # Validation — 0.1.0
 
 Verified 2026-12-06:

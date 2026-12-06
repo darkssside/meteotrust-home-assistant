@@ -2,7 +2,14 @@
   "title": "MeteoTrust",
   "config": {
     "step": {
-      "user": {
+      "reauth_confirm": {
+        "title": "Заменить API-ключ",
+        "description": "Введите новый ключ для этой локации.",
+        "data": {
+          "api_key": "API-ключ MeteoTrust"
+        }
+      },
+      "weather": {
         "title": "MeteoTrust",
         "description": "Укажите координаты своего объекта и API-ключ из кабинета MeteoTrust. Проверка выполняет один погодный запрос. Все датчики и прогноз затем обновляются одним общим запросом за цикл.",
         "data": {
@@ -13,11 +20,29 @@
           "scan_interval": "Интервал обновления, минуты (10–1440)"
         }
       },
-      "reauth_confirm": {
-        "title": "Заменить API-ключ",
-        "description": "Введите новый ключ для этой локации.",
+      "user": {
+        "title": "MeteoTrust",
+        "menu_options": {
+          "weather": "Погода по API",
+          "tablet": "Управление планшетом"
+        }
+      },
+      "tablet": {
+        "title": "Управление планшетом",
+        "description": "Выберите MQTT или HTTP. Ключ погодного API не нужен.",
         "data": {
-          "api_key": "API-ключ MeteoTrust"
+          "transport": "Подключение"
+        }
+      },
+      "tablet_connection": {
+        "title": "Подключение планшета",
+        "description": "MQTT: используйте настроенную интеграцию MQTT и базовый топик из APK. HTTP: IP планшета, порт и ключ из настроек APK. На планшете разрешите IP сервера Home Assistant. После MQTT-подключения дождитесь нового состояния (до 30 секунд).",
+        "data": {
+          "name": "Название планшета",
+          "host": "IP планшета",
+          "port": "Порт HTTP",
+          "control_key": "Ключ управления HTTP",
+          "base_topic": "Базовый топик MQTT"
         }
       }
     },
@@ -25,10 +50,13 @@
       "invalid_auth": "Неверный или отозванный API-ключ.",
       "access_denied": "Нет доступа: проверьте подписку и лимит локаций.",
       "rate_limited": "Достигнут лимит запросов. Повторите позже.",
-      "cannot_connect": "Нет связи с MeteoTrust или получены неполные/устаревшие данные."
+      "cannot_connect": "Нет связи с MeteoTrust или получены неполные/устаревшие данные.",
+      "invalid_tablet": "Проверьте локальный IPv4, порт, ключ из 64 шестнадцатеричных символов или базовый топик без + и #.",
+      "tablet_connect": "Планшет недоступен. Проверьте HTTP, ключ и разрешённый IP сервера Home Assistant в APK.",
+      "mqtt_required": "Сначала настройте интеграцию MQTT в Home Assistant."
     },
     "abort": {
-      "already_configured": "Эта локация уже настроена.",
+      "already_configured": "Это подключение уже настроено.",
       "reauth_successful": "API-ключ обновлён."
     }
   },
@@ -40,7 +68,22 @@
         "data": {
           "scan_interval": "Интервал обновления, минуты (10–1440)"
         }
+      },
+      "tablet_options": {
+        "title": "Ключ управления планшетом",
+        "description": "Введите новый ключ из APK. Для изменения адреса удалите подключение планшета и добавьте заново.",
+        "data": {
+          "control_key": "Ключ HTTP"
+        }
+      },
+      "tablet_mqtt": {
+        "title": "Подключение MQTT",
+        "description": "Брокер и пароль меняются в интеграции MQTT. Для изменения базового топика удалите подключение планшета и добавьте заново."
       }
+    },
+    "error": {
+      "invalid_tablet": "Проверьте локальный IPv4, порт, ключ из 64 шестнадцатеричных символов или базовый топик без + и #.",
+      "tablet_connect": "Планшет недоступен. Проверьте HTTP, ключ и разрешённый IP сервера Home Assistant в APK."
     }
   },
   "entity": {
@@ -77,6 +120,39 @@
       },
       "observed_at": {
         "name": "Время наблюдения"
+      }
+    },
+    "button": {
+      "meteotrust": {
+        "name": "Открыть MeteoTrust"
+      },
+      "loxone": {
+        "name": "Открыть Loxone"
+      },
+      "screen_on": {
+        "name": "Включить экран"
+      },
+      "screen_off": {
+        "name": "Выключить экран"
+      }
+    },
+    "binary_sensor": {
+      "screen_on": {
+        "name": "Экран включён"
+      },
+      "meteotrust_visible": {
+        "name": "MeteoTrust на экране"
+      },
+      "keyguard_locked": {
+        "name": "Экран заблокирован"
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "http": "HTTP — по IP планшета",
+        "mqtt": "MQTT — через брокер"
       }
     }
   }

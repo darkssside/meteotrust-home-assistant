@@ -82,6 +82,22 @@ async def main():
             print(
                 f"PASS: Home Assistant {__version__}: UI setup, 12 entities, hourly/daily forecasts, shared requests, unload"
             )
+            tablet_data = {"name": "Tablet smoke", "host": "192.168.1.50", "port": 8765, "control_key": "a" * 64}
+            with patch("custom_components.meteotrust.tablet.TabletClient.request",
+                       return_value={"screen_on": True, "keyguard_locked": False, "meteotrust_visible": False}) as request:
+                flow = await hass.config_entries.flow.async_init("meteotrust", context={"source": "user"})
+                flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {"next_step_id": "tablet"})
+                flow = await hass.config_entries.flow.async_configure(flow["flow_id"], {"transport": "http"})
+                result = await hass.config_entries.flow.async_configure(flow["flow_id"], tablet_data)
+                assert result["type"] == "create_entry", result
+                await hass.async_block_till_done()
+                buttons = hass.states.async_all("button")
+                assert len(buttons) == 4 and len(hass.states.async_all("binary_sensor")) == 3
+                for entity in buttons:
+                    await hass.services.async_call("button", "press", {"entity_id": entity.entity_id}, blocking=True)
+                assert {c.args[0] for c in request.call_args_list} == {"status", "meteotrust", "loxone", "screen_on", "screen_off"}
+                assert await hass.config_entries.async_unload(result["result"].entry_id)
+            print(f"PASS: Home Assistant {__version__}: tablet menu/setup, 4 buttons, 3 state entities, all commands, unload")
         finally:
             await hass.async_stop()
 

@@ -2,7 +2,14 @@
   "title": "MeteoTrust",
   "config": {
     "step": {
-      "user": {
+      "reauth_confirm": {
+        "title": "Replace API key",
+        "description": "Enter the replacement key for this location.",
+        "data": {
+          "api_key": "MeteoTrust API key"
+        }
+      },
+      "weather": {
         "title": "MeteoTrust",
         "description": "Enter your location coordinates and a MeteoTrust account API key. Validation makes one weather request. Sensors and forecasts then share one request per refresh.",
         "data": {
@@ -13,11 +20,29 @@
           "scan_interval": "Refresh interval in minutes (10–1440)"
         }
       },
-      "reauth_confirm": {
-        "title": "Replace API key",
-        "description": "Enter the replacement key for this location.",
+      "user": {
+        "title": "MeteoTrust",
+        "menu_options": {
+          "weather": "Weather API",
+          "tablet": "Tablet control"
+        }
+      },
+      "tablet": {
+        "title": "Tablet control",
+        "description": "Choose MQTT or HTTP. No weather API key is needed.",
         "data": {
-          "api_key": "MeteoTrust API key"
+          "transport": "Connection"
+        }
+      },
+      "tablet_connection": {
+        "title": "Tablet connection",
+        "description": "MQTT uses the configured HA MQTT integration and the APK base topic. HTTP uses the tablet IP, port and control key from APK settings; allow the HA server IP on the tablet. MQTT waits up to 30 seconds for live state.",
+        "data": {
+          "name": "Tablet name",
+          "host": "Tablet IP",
+          "port": "HTTP port",
+          "control_key": "HTTP control key",
+          "base_topic": "MQTT base topic"
         }
       }
     },
@@ -25,10 +50,13 @@
       "invalid_auth": "Invalid or revoked API key.",
       "access_denied": "Access denied: check your subscription and location limit.",
       "rate_limited": "Request limit reached. Try again later.",
-      "cannot_connect": "Cannot connect to MeteoTrust, or weather data is incomplete/stale."
+      "cannot_connect": "Cannot connect to MeteoTrust, or weather data is incomplete/stale.",
+      "invalid_tablet": "Check the private IPv4 address, port, 64-digit hexadecimal key or base topic without + and #.",
+      "tablet_connect": "Tablet unavailable. Check HTTP settings, key and the allowed HA server IP in the APK.",
+      "mqtt_required": "Configure the Home Assistant MQTT integration first."
     },
     "abort": {
-      "already_configured": "This location is already configured.",
+      "already_configured": "This connection is already configured.",
       "reauth_successful": "API key updated."
     }
   },
@@ -40,7 +68,22 @@
         "data": {
           "scan_interval": "Refresh interval in minutes (10–1440)"
         }
+      },
+      "tablet_options": {
+        "title": "Tablet control key",
+        "description": "Enter the new APK key. To change the address, remove this tablet entry and add it again.",
+        "data": {
+          "control_key": "HTTP key"
+        }
+      },
+      "tablet_mqtt": {
+        "title": "MQTT connection",
+        "description": "Change broker credentials in the MQTT integration. To change the base topic, remove this tablet entry and add it again."
       }
+    },
+    "error": {
+      "invalid_tablet": "Check the private IPv4 address, port, 64-digit hexadecimal key or base topic without + and #.",
+      "tablet_connect": "Tablet unavailable. Check HTTP settings, key and the allowed HA server IP in the APK."
     }
   },
   "entity": {
@@ -77,6 +120,39 @@
       },
       "observed_at": {
         "name": "Observation time"
+      }
+    },
+    "button": {
+      "meteotrust": {
+        "name": "Open MeteoTrust"
+      },
+      "loxone": {
+        "name": "Open Loxone"
+      },
+      "screen_on": {
+        "name": "Turn screen on"
+      },
+      "screen_off": {
+        "name": "Turn screen off"
+      }
+    },
+    "binary_sensor": {
+      "screen_on": {
+        "name": "Screen on"
+      },
+      "meteotrust_visible": {
+        "name": "MeteoTrust visible"
+      },
+      "keyguard_locked": {
+        "name": "Screen locked"
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "http": "HTTP — tablet IP",
+        "mqtt": "MQTT — broker"
       }
     }
   }
