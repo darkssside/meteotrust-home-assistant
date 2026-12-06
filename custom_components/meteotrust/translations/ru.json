@@ -1,0 +1,83 @@
+{
+  "title": "MeteoTrust",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MeteoTrust",
+        "description": "Укажите координаты своего объекта и API-ключ из кабинета MeteoTrust. Проверка выполняет один погодный запрос. Все датчики и прогноз затем обновляются одним общим запросом за цикл.",
+        "data": {
+          "name": "Название места",
+          "api_key": "API-ключ MeteoTrust",
+          "latitude": "Широта",
+          "longitude": "Долгота",
+          "scan_interval": "Интервал обновления, минуты (10–1440)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Заменить API-ключ",
+        "description": "Введите новый ключ для этой локации.",
+        "data": {
+          "api_key": "API-ключ MeteoTrust"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Неверный или отозванный API-ключ.",
+      "access_denied": "Нет доступа: проверьте подписку и лимит локаций.",
+      "rate_limited": "Достигнут лимит запросов. Повторите позже.",
+      "cannot_connect": "Нет связи с MeteoTrust или получены неполные/устаревшие данные."
+    },
+    "abort": {
+      "already_configured": "Эта локация уже настроена.",
+      "reauth_successful": "API-ключ обновлён."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Обновление погоды",
+        "description": "Погодные экраны и интеграции используют общий бюджет аккаунта. Более редкое обновление уменьшает расход.",
+        "data": {
+          "scan_interval": "Интервал обновления, минуты (10–1440)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Температура"
+      },
+      "feels_like": {
+        "name": "Ощущается как"
+      },
+      "humidity": {
+        "name": "Влажность"
+      },
+      "pressure": {
+        "name": "Давление"
+      },
+      "wind_speed": {
+        "name": "Скорость ветра"
+      },
+      "wind_gust": {
+        "name": "Порывы ветра"
+      },
+      "rain_probability": {
+        "name": "Вероятность осадков"
+      },
+      "precipitation": {
+        "name": "Осадки"
+      },
+      "cloud_cover": {
+        "name": "Облачность"
+      },
+      "uv_index": {
+        "name": "УФ-индекс"
+      },
+      "observed_at": {
+        "name": "Время наблюдения"
+      }
+    }
+  }
+}

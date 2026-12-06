@@ -1,0 +1,83 @@
+{
+  "title": "MeteoTrust",
+  "config": {
+    "step": {
+      "user": {
+        "title": "MeteoTrust",
+        "description": "Enter your location coordinates and a MeteoTrust account API key. Validation makes one weather request. Sensors and forecasts then share one request per refresh.",
+        "data": {
+          "name": "Location name",
+          "api_key": "MeteoTrust API key",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "scan_interval": "Refresh interval in minutes (10–1440)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Replace API key",
+        "description": "Enter the replacement key for this location.",
+        "data": {
+          "api_key": "MeteoTrust API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid or revoked API key.",
+      "access_denied": "Access denied: check your subscription and location limit.",
+      "rate_limited": "Request limit reached. Try again later.",
+      "cannot_connect": "Cannot connect to MeteoTrust, or weather data is incomplete/stale."
+    },
+    "abort": {
+      "already_configured": "This location is already configured.",
+      "reauth_successful": "API key updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Weather updates",
+        "description": "Weather screens and integrations share your account allowance. Longer intervals reduce usage.",
+        "data": {
+          "scan_interval": "Refresh interval in minutes (10–1440)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "feels_like": {
+        "name": "Feels like"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "pressure": {
+        "name": "Pressure"
+      },
+      "wind_speed": {
+        "name": "Wind speed"
+      },
+      "wind_gust": {
+        "name": "Wind gust"
+      },
+      "rain_probability": {
+        "name": "Precipitation probability"
+      },
+      "precipitation": {
+        "name": "Precipitation"
+      },
+      "cloud_cover": {
+        "name": "Cloud cover"
+      },
+      "uv_index": {
+        "name": "UV index"
+      },
+      "observed_at": {
+        "name": "Observation time"
+      }
+    }
+  }
+}
