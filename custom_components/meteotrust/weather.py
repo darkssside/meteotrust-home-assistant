@@ -1,10 +1,10 @@
 """Weather card with hourly and locally grouped daily forecasts, no extra polling."""
 
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import datetime, timezone, tzinfo
 from homeassistant.components.weather import WeatherEntity, WeatherEntityFeature
 from homeassistant.core import callback
 from homeassistant.const import UnitOfLength, UnitOfPressure, UnitOfSpeed, UnitOfTemperature
+from homeassistant.util import dt as dt_util
 from .api import number, timestamp
 from .entity import MeteoTrustEntity
 
@@ -78,11 +78,8 @@ def hourly_forecast(data):
     return sorted(out, key=lambda row: row["datetime"])
 
 
-def daily_forecast(data, fallback_timezone):
-    try:
-        zone = ZoneInfo(data.get("location", {}).get("timezone") or fallback_timezone)
-    except (ZoneInfoNotFoundError, ValueError):
-        zone = ZoneInfo("UTC")
+def daily_forecast(data, zone: tzinfo):
+    """Group hours using an already resolved zone; never load zone files here."""
     groups = {}
     for hour in hourly_forecast(data):
         date = timestamp(hour["datetime"]).astimezone(zone).date()
@@ -171,7 +168,10 @@ class MeteoTrustWeather(MeteoTrustEntity, WeatherEntity):
         return hourly_forecast(self.coordinator.data)
 
     async def async_forecast_daily(self):
-        return daily_forecast(self.coordinator.data, self.hass.config.time_zone)
+        data = self.coordinator.data
+        name = data.get("location", {}).get("timezone") or self.hass.config.time_zone
+        zone = await dt_util.async_get_time_zone(name) if isinstance(name, str) else None
+        return daily_forecast(data, zone or dt_util.UTC)
 
     @callback
     def _handle_coordinator_update(self):

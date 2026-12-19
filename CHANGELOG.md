@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — Unreleased
+
+- Resolve forecast time zones asynchronously through Home Assistant; daily grouping receives a resolved zone and falls back to UTC without disk access.
+- Cover location/HA time zones, invalid values, daylight-saving transitions and daily forecasts without extra API calls.
+- Add direct Android APK and installation links to both READMEs and tablet instructions.
+- Record the project owner's physical-tablet confirmation; device/version/transport details remain to be supplied in HARDWARE_TEST.md.
+
 ## 0.2.0 — 2026-12-07
 
 - Android tablet control over HTTP and MQTT: open MeteoTrust/Loxone, screen on/off.

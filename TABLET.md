@@ -1,6 +1,8 @@
 # Управление планшетом MeteoTrust
 
-Версия плагина 0.2.0. Подходит для Android-приложения MeteoTrust 1.2.1 и новее. Обновление APK для этих команд не требуется. Погодный экран получает интерфейс и погоду с MeteoTrust самостоятельно; плагины отправляют локальные команды. Ключ погодного API и подписка на API для команд не нужны; условия доступа к самому экрану сохраняются.
+Версия плагина 0.2.1. Подходит для Android-приложения MeteoTrust 1.2.1 и новее. Обновление APK для этих команд не требуется. Погодный экран получает интерфейс и погоду с MeteoTrust самостоятельно; плагины отправляют локальные команды. Ключ погодного API и подписка на API для команд не нужны; условия доступа к самому экрану сохраняются.
+
+Android-приложение: [скачать APK MeteoTrust 1.4.1](https://meteotrust.ru/downloads/android/MeteoTrust-Tablet-1.4.1.apk) · [установка и актуальная версия](https://meteotrust.ru/downloads/android/). Для управления нужен APK 1.2.1 или новее, Android 8.0+. Устанавливайте обновление поверх приложения, чтобы сохранить настройки.
 
 ## Сначала на планшете
 
@@ -54,11 +56,11 @@ HTTP `accepted` подтверждает передачу команды Android
 | `loxone_missing` | Установите Loxone на планшет |
 | `rate_limited` | Снизьте частоту; не создавайте цикл обратной связи из состояния в команду |
 
-Проверки выполняются на тестовом HTTP-сервере, изолированном MQTT-брокере и в средах HA/Node-RED. Физический планшет этим выпуском не проверялся; ограничения производителя Android могут влиять на фоновый запуск и пробуждение.
+Проверки выполняются на тестовом HTTP-сервере, изолированном MQTT-брокере и в средах HA/Node-RED. Владелец проекта подтвердил работу всех четырёх команд на своём физическом планшете. Сведения об устройстве и объёме проверки: [HARDWARE_TEST.md](HARDWARE_TEST.md). Ограничения производителя Android могут влиять на фоновый запуск и пробуждение.
 
 ## Home Assistant: отдельное устройство
 
-1. Обновите интеграцию MeteoTrust до 0.2.0 через пользовательский репозиторий HACS или замените папку интеграции из ZIP. Перезапустите HA. Уже настроенная погода сохранится.
+1. Обновите интеграцию MeteoTrust до 0.2.1 через пользовательский репозиторий HACS или замените папку интеграции из ZIP. Перезапустите HA. Уже настроенная погода сохранится.
 2. **Настройки → Устройства и службы → Добавить интеграцию → MeteoTrust → Управление планшетом**.
 3. Для MQTT сначала настройте штатную интеграцию **MQTT** в Home Assistant. MeteoTrust использует её брокер и учётные данные; в форме нужен только базовый топик планшета. Для HTTP введите IP планшета, порт и ключ из APK.
 4. Введите название, например «Планшет в прихожей». Для каждого планшета добавляется своё подключение.
@@ -76,4 +78,4 @@ HTTP: configure the tablet private IPv4, port 8765 and the 64-hex control key. I
 
 MQTT: use the same broker/base topic as the APK. HA reuses its standard MQTT integration; Node-RED's tablet config contains broker/TLS/credentials. Commands are non-retained QoS 0, never queued/replayed. Allow up to 30 seconds for live state after reconnect; retained state is ignored for liveness; state expires after 90 seconds.
 
-Wake first, wait for `screen_on=true` and `keyguard_locked=false`, then launch the app. PIN/password is not bypassed. Accepted/sent does not prove the target app is foreground. Only screen, lock and MeteoTrust visibility are reported. MQTT result messages are shared, not request-correlated. Physical Android hardware was not tested in this release.
+Wake first, wait for `screen_on=true` and `keyguard_locked=false`, then launch the app. PIN/password is not bypassed. Accepted/sent does not prove the target app is foreground. Only screen, lock and MeteoTrust visibility are reported. MQTT result messages are shared, not request-correlated. The project owner reports that all four commands work on their physical tablet. See [hardware verification](HARDWARE_TEST.md) for the reported scope and outstanding device details.

@@ -1,4 +1,6 @@
-# MeteoTrust for Home Assistant
+#Android app: [download MeteoTrust 1.4.1 APK](https://meteotrust.ru/downloads/android/MeteoTrust-Tablet-1.4.1.apk) · [installation and latest version](https://meteotrust.ru/downloads/android/). Tablet control requires APK 1.2.1+ and Android 8.0+. Install updates over the existing app to preserve settings.
+
+ MeteoTrust for Home Assistant
 
 Version 0.2.0 adds Android tablet control via HTTP or MQTT: open MeteoTrust/Loxone and turn the screen on/off. HA exposes a separate device; Node-RED provides dedicated nodes. **[Tablet setup and command semantics](TABLET.md#english-quick-setup)**. Weather API credentials are only required for weather features.
 

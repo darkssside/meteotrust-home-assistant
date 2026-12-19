@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 import pytest
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.meteotrust.api import InvalidAuth, AccessDenied, MeteoTrustError, RateLimited
 from custom_components.meteotrust.const import DOMAIN
@@ -120,16 +121,72 @@ def test_forecast_missing_zero_and_stale_points(bundle):
     hourly = hourly_forecast(bundle)
     assert len(hourly) == 168 and hourly[0]["precipitation_probability"] == 0
     assert "native_precipitation" not in hourly[0]
-    days = daily_forecast(bundle, "UTC")
+    days = daily_forecast(bundle, dt_util.UTC)
     assert 1 <= len(days) <= 7 and "native_precipitation" not in days[0]
     assert all(d["native_templow"] <= d["native_temperature"] for d in days)
 
 
-def test_daily_uses_location_timezone(bundle):
+async def test_daily_uses_resolved_timezone(bundle):
     base = datetime.now(timezone.utc).replace(hour=21, minute=30, second=0, microsecond=0) + timedelta(days=1)
     bundle["forecast"]["hours"] = [
         {"valid_at": base.isoformat(), "temperature_c": 2},
         {"valid_at": (base + timedelta(hours=1)).isoformat(), "temperature_c": 4},
     ]
-    result = daily_forecast(bundle, "UTC")
+    result = daily_forecast(bundle, await dt_util.async_get_time_zone("Europe/Moscow"))
     assert result[0]["datetime"].endswith("21:00:00+00:00")
+
+
+@pytest.mark.parametrize(
+    ("api_zone", "ha_zone", "expected_midnight"),
+    [
+        ("Europe/Moscow", "America/New_York", "21:00:00+00:00"),
+        (None, "Europe/Moscow", "21:00:00+00:00"),
+        ("", "Europe/Moscow", "21:00:00+00:00"),
+        ("Invalid/Zone", "Europe/Moscow", "00:00:00+00:00"),
+        ("../invalid", "Europe/Moscow", "00:00:00+00:00"),
+        (123, "Europe/Moscow", "00:00:00+00:00"),
+    ],
+)
+async def test_daily_service_timezone_and_no_extra_poll(hass, config, bundle, api_zone, ha_zone, expected_midnight):
+    """Exercise the HA service, including invalid/missing upstream zones."""
+    hass.config.time_zone = ha_zone
+    bundle["location"]["timezone"] = api_zone
+    entry = MockConfigEntry(domain=DOMAIN, data=config, unique_id="daily-zone")
+    entry.add_to_hass(hass)
+    with patch("custom_components.meteotrust.api.MeteoTrustClient.weather", return_value=bundle) as fetch:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        calls_before = fetch.call_count
+        entity = hass.states.async_all("weather")[0]
+        with patch(
+            "custom_components.meteotrust.weather.dt_util.async_get_time_zone",
+            wraps=dt_util.async_get_time_zone,
+        ) as resolve:
+            response = await hass.services.async_call(
+                "weather", "get_forecasts", {"type": "daily", "entity_id": entity.entity_id},
+                blocking=True, return_response=True,
+            )
+            if isinstance(api_zone or ha_zone, str):
+                resolve.assert_awaited_once_with(api_zone or ha_zone)
+            else:
+                resolve.assert_not_called()
+        days = response[entity.entity_id]["forecast"]
+        assert days and days[0]["datetime"].endswith(expected_midnight)
+        assert fetch.call_count == calls_before
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_daily_grouping_across_dst(bundle):
+    """A 25-hour local day stays one day, with its own UTC midnight."""
+    start = datetime(2030, 10, 27, 0, tzinfo=timezone.utc)
+    bundle["forecast"]["hours"] = [
+        {"valid_at": (start + timedelta(hours=i)).isoformat(), "temperature_c": i}
+        for i in range(27)
+    ]
+    zone = await dt_util.async_get_time_zone("Europe/Berlin")
+    with patch("custom_components.meteotrust.weather.datetime", wraps=datetime) as clock:
+        clock.now.return_value = start - timedelta(hours=1)
+        days = daily_forecast(bundle, zone)
+    assert [day["datetime"] for day in days] == ["2030-10-26T22:00:00+00:00", "2030-10-27T23:00:00+00:00"]
+    assert (days[0]["native_templow"], days[0]["native_temperature"]) == (0, 22)
+    assert (days[1]["native_templow"], days[1]["native_temperature"]) == (23, 26)
