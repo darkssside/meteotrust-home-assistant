@@ -5,7 +5,7 @@
 - Resolve forecast time zones asynchronously through Home Assistant; daily grouping receives a resolved zone and falls back to UTC without disk access.
 - Cover location/HA time zones, invalid values, daylight-saving transitions and daily forecasts without extra API calls.
 - Add direct Android APK and installation links to both READMEs and tablet instructions.
-- Record the project owner's physical-tablet confirmation; device/version/transport details remain to be supplied in HARDWARE_TEST.md.
+- Record the project owner's physical-tablet confirmation and directly read device details (Rockchip rk3566_r, Android 11, installed APK 1.4.1); controller/transport scope remains to be confirmed in HARDWARE_TEST.md.
 
 ## 0.2.0 — 2026-12-07
 

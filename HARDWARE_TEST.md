@@ -11,14 +11,24 @@ The project owner reports testing the commands on their own physical tablet and 
 | Screen on | Works |
 | Screen off | Works |
 
-The following details have been requested and must be recorded before resubmitting the HACS catalog request:
+## Device metadata read directly over ADB on 2026-12-19
 
-- Tablet manufacturer and model: not yet supplied.
-- Android version: not yet supplied.
-- Installed MeteoTrust APK version: not yet supplied (the download link alone is not evidence of the tested version).
+- Manufacturer reported by Android (`ro.product.manufacturer`): `rockchip`.
+- Model reported by Android (`ro.product.model`): `rk3566_r`. This is the firmware model identifier; the retail brand/model is not established.
+- Android version: `11`, API level `30`.
+- Installed MeteoTrust package: `ru.meteotrust.tablet`, version `1.4.1`, version code `7`.
+- Android reports installation and last update at `2026-12-08 22:23:58`.
+- The MeteoTrust `ControlService` was running at inspection time.
+
+These are read-only observations of the owner's tablet, separate from the owner's command-test report. No command was issued to launch apps or change the screen during this inspection. Installed version is verified; the owner has not separately confirmed which version was present at the original command test.
+
+The remaining test-scope details must be recorded before resubmitting the HACS catalog request:
+
 - Controller used for the test (Home Assistant, Node-RED, Loxone or other): not yet supplied.
 - Tested transport(s), HTTP and/or MQTT: not yet supplied; this report does not certify both transports.
 - Observed effect per command: general success confirmed; detailed observations not yet supplied.
+
+The production APK is not debuggable, so ADB `run-as` cannot read its private settings. No private settings, credentials or access restrictions were changed to obtain this report.
 
 ## Reproducible check
 
