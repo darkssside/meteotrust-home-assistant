@@ -170,7 +170,11 @@ class MeteoTrustWeather(MeteoTrustEntity, WeatherEntity):
     async def async_forecast_daily(self):
         data = self.coordinator.data
         name = data.get("location", {}).get("timezone") or self.hass.config.time_zone
-        zone = await dt_util.async_get_time_zone(name) if isinstance(name, str) else None
+        try:
+            zone = await dt_util.async_get_time_zone(name) if isinstance(name, str) else None
+        except (ValueError, OSError):
+            # Older supported HA versions do not catch malformed zone names.
+            zone = None
         return daily_forecast(data, zone or dt_util.UTC)
 
     @callback
